@@ -36,6 +36,25 @@ export type ChatAskResponse = {
   sources?: SourceItem[]
 }
 
+export type ConversationSummary = {
+  conversation_id: string
+  repository_id: string
+  created_at: string
+  updated_at: string
+  message_count: number
+  title: string | null
+}
+
+export type ConversationHistoryMessage = {
+  role: 'user' | 'assistant'
+  content: string
+  created_at: string
+}
+
+export type ConversationDetail = ConversationSummary & {
+  messages: ConversationHistoryMessage[]
+}
+
 export type APIError = {
   detail?: string
 }

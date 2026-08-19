@@ -3,6 +3,7 @@ import { chatAsk } from '../api/client'
 import type {
   ChatAskRequest,
   ChatAskResponse,
+  ConversationDetail,
   RepositoryIndexResponse,
   SourceItem,
 } from '../types/api'
@@ -27,21 +28,29 @@ export default function ChatPage({
   repositories,
   selectedRepositoryId,
   onChangeRepository,
+  initialConversation,
 }: {
   repositories: RepositoryIndexResponse[]
   selectedRepositoryId?: string
   onChangeRepository: (repositoryId: string | undefined) => void
+  initialConversation?: ConversationDetail
 }) {
   const [conversationId, setConversationId] = useState<string | undefined>(
-    undefined,
+    initialConversation?.conversation_id,
   )
   const [messages, setMessages] = useState<{ role: 'user' | 'assistant'; text: string; sources?: SourceItem[] }[]>(
-    [],
+    () => initialConversation?.messages.map((message) => ({
+      role: message.role,
+      text: message.content,
+    })) ?? [],
   )
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const inputRef = useRef<HTMLInputElement | null>(null)
+  const selectedRepository = repositories.find(
+    (repository) => repository.repository_id === selectedRepositoryId,
+  )
 
   function resetConversation() {
     setConversationId(undefined)
@@ -114,6 +123,12 @@ export default function ChatPage({
           <button className="btn ghost" onClick={resetConversation}>New Conversation</button>
         </div>
       </div>
+
+      {selectedRepository?.status === 'history-only' && (
+        <div className="repository-warning">
+          This repository was restored from conversation history. Indexing may still be required before continuing if its search data is no longer available.
+        </div>
+      )}
 
       <div className="chat-body">
         <div className="messages" role="log" aria-live="polite">

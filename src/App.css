@@ -114,3 +114,25 @@
 
 .error { color: #b91c1c; margin-top:8px }
 
+.repository-warning { margin:0 0 8px; color:#92400e; font-size:0.9em; text-align:left }
+
+.conversations-header { display:flex; align-items:flex-end; justify-content:space-between; gap:16px; margin-bottom:16px }
+.conversations-header h2 { margin:0 }
+.conversations-header label { display:flex; align-items:center; gap:8px; font-size:0.9em }
+.conversations-header select { padding:8px 10px; border:1px solid var(--border); border-radius:8px; background:var(--bg); color:var(--text-h) }
+.conversation-error { margin-bottom:12px }
+.conversation-list { display:flex; flex-direction:column; gap:10px }
+.conversation-card { width:100%; display:grid; grid-template-columns:minmax(0, 1fr) auto; gap:4px 16px; color:inherit; text-align:left; cursor:pointer }
+.conversation-card:disabled { cursor:wait; opacity:0.7 }
+.conversation-title { color:var(--text-h); font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.conversation-repository { grid-column:1; font-family:var(--mono); font-size:0.85em }
+.conversation-meta { grid-column:2; grid-row:1 / span 2; align-self:center; font-size:0.85em }
+.conversation-opening { grid-column:1 / -1; font-size:0.85em }
+
+@media (max-width: 700px) {
+  .conversations-header { align-items:stretch; flex-direction:column }
+  .conversations-header label { align-items:stretch; flex-direction:column }
+  .conversation-card { grid-template-columns:1fr }
+  .conversation-meta { grid-column:1; grid-row:auto }
+}
+

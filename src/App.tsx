@@ -3,7 +3,8 @@ import Sidebar from './components/Sidebar'
 import ChatPage from './pages/ChatPage'
 import RepositoriesPage from './pages/RepositoriesPage'
 import ComingSoonPage from './pages/ComingSoonPage'
-import type { RepositoryIndexResponse } from './types/api'
+import ConversationsPage from './pages/ConversationsPage'
+import type { ConversationDetail, RepositoryIndexResponse } from './types/api'
 import {
   loadRepositories,
   loadSelectedRepositoryId,
@@ -25,6 +26,7 @@ export default function App() {
         : repositories[0]?.repository_id
     },
   )
+  const [reopenedConversation, setReopenedConversation] = useState<ConversationDetail>()
 
   useEffect(() => {
     saveSelectedRepositoryId(selectedRepositoryId)
@@ -53,7 +55,33 @@ export default function App() {
   }
 
   function handleNavigate(p: typeof page) {
+    if (p !== 'chat') setReopenedConversation(undefined)
     setPage(p)
+  }
+
+  function openConversation(conversation: ConversationDetail) {
+    const repositoryExists = repositories.some(
+      (repository) => repository.repository_id === conversation.repository_id,
+    )
+
+    if (!repositoryExists) {
+      setRepositories((current) => {
+        const updated = [
+          ...current,
+          {
+            repository_id: conversation.repository_id,
+            repository_url: '',
+            status: 'history-only',
+          },
+        ]
+        saveRepositories(updated)
+        return updated
+      })
+    }
+
+    changeRepository(conversation.repository_id)
+    setReopenedConversation(conversation)
+    setPage('chat')
   }
 
   return (
@@ -65,6 +93,7 @@ export default function App() {
             repositories={repositories}
             selectedRepositoryId={selectedRepositoryId}
             onChangeRepository={changeRepository}
+            initialConversation={reopenedConversation}
           />
         )}
         {page === 'repositories' && (
@@ -75,7 +104,12 @@ export default function App() {
             }}
           />
         )}
-        {page === 'conversations' && <ComingSoonPage title="Conversations" />}
+        {page === 'conversations' && (
+          <ConversationsPage
+            repositories={repositories}
+            onOpenConversation={openConversation}
+          />
+        )}
         {page === 'settings' && <ComingSoonPage title="Settings" />}
       </main>
     </div>

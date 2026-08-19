@@ -3,6 +3,8 @@ import type {
   RepositoryIndexResponse,
   ChatAskRequest,
   ChatAskResponse,
+  ConversationDetail,
+  ConversationSummary,
   APIError,
 } from '../types/api'
 
@@ -53,4 +55,21 @@ export async function chatAsk(
     method: 'POST',
     body: JSON.stringify(payload),
   })
+}
+
+export async function listConversations(
+  repositoryId?: string,
+): Promise<ConversationSummary[]> {
+  const query = repositoryId
+    ? `?${new URLSearchParams({ repository_id: repositoryId })}`
+    : ''
+  return request<ConversationSummary[]>(`/conversations${query}`)
+}
+
+export async function getConversation(
+  conversationId: string,
+): Promise<ConversationDetail> {
+  return request<ConversationDetail>(
+    `/conversations/${encodeURIComponent(conversationId)}`,
+  )
 }
