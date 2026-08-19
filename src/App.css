@@ -42,34 +42,75 @@
 
 .page h2 { margin-top: 0 }
 
+
 .chat {
   display: flex;
   flex-direction: column;
   height: calc(100vh - 48px);
 }
 
-.chat-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px }
-.repo-select select { margin-left:8px }
+.card { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px }
+
+.chat-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:12px }
+.repo-select { display:flex; align-items:center; gap:12px }
+.repo-select .label { font-weight:600; margin-right:6px }
+.select-wrap { background:#fff; border-radius:8px; border:1px solid var(--border); padding:4px }
+.select-wrap select { border:0; padding:8px 12px; background:transparent }
+
+.chat-actions { display:flex; gap:8px }
+.btn { padding:8px 12px; border-radius:8px; border:1px solid transparent; background:transparent; cursor:pointer }
+.btn.primary { background:#2563eb; color:white; border:none }
+.btn.ghost { background:transparent; border:1px solid var(--border) }
 
 .chat-body { flex: 1 1 auto; overflow:auto; padding:12px; background:transparent }
-.messages { display:flex; flex-direction:column; gap:12px }
+.messages { display:flex; flex-direction:column; gap:16px; max-width:900px; margin:0 auto }
 
-.chat-input { display:flex; gap:8px; margin-top:12px }
-.chat-input input { flex:1 1 auto; padding:10px; border-radius:8px; border:1px solid var(--border) }
-.chat-input button { padding:10px 16px; border-radius:8px; background:#2563eb; color:white; border:none }
+.empty-state { text-align:left; padding:24px }
+.empty-state h3 { margin:0 0 6px }
+.empty-state .examples code { background:var(--code-bg); padding:2px 6px; border-radius:6px }
 
-.chat-message .bubble { padding:12px 14px; border-radius:10px; max-width:80% }
-.chat-message.user .bubble { background:#e6f0ff; align-self:flex-end }
-.chat-message.assistant .bubble { background:#f3f4f6; align-self:flex-start }
+.chat-input { display:flex; gap:8px; margin-top:12px; position:sticky; bottom:12px; align-items:center; max-width:900px; margin-left:auto; margin-right:auto }
+.chat-input input { flex:1 1 auto; padding:12px; border-radius:10px; border:1px solid var(--border) }
+.chat-input button { padding:10px 16px; border-radius:10px; background:#2563eb; color:white; border:none }
 
-.source-list { margin-top:8px; display:flex; gap:8px; flex-wrap:wrap }
-.source { border:1px solid var(--border); padding:8px; border-radius:8px; background:var(--code-bg) }
+.chat-message { display:flex; flex-direction:column; gap:8px }
+.chat-message .bubble { padding:14px 16px; border-radius:12px; max-width:100%; box-shadow: var(--shadow) }
+.chat-message.user { align-items:flex-end }
+.chat-message.user .bubble { background:#0f172a; color:white; border-radius:12px 12px 8px 12px }
+.chat-message.assistant { align-items:flex-start }
+.chat-message.assistant .bubble { background: #f8fafc; color:var(--text-h); border-radius:12px 12px 12px 8px }
+
+.markdown { text-align:left }
+.markdown > :first-child { margin-top:0 }
+.markdown > :last-child { margin-bottom:0 }
+.markdown ol,
+.markdown ul { margin:8px 0; padding-left:28px }
+.markdown ol { list-style-type:decimal }
+.markdown ul { list-style-type:disc }
+.markdown ul ul { list-style-type:circle }
+.markdown li { margin:4px 0; padding-left:2px }
+.markdown li > p { margin:0 }
+.markdown pre { margin:10px 0; overflow:auto }
+.markdown pre code { display:block; padding:10px; white-space:pre }
+
+.sources { margin-top:6px; display:flex; gap:10px; flex-wrap:wrap }
+.source-card { border:1px solid var(--border); padding:10px; border-radius:10px; background:var(--code-bg); min-width:220px; max-width:420px }
+.source-head { display:flex; justify-content:space-between; align-items:center; gap:8px }
+.source-card .meta,
+.source-meta { display:flex; align-items:center; flex-wrap:wrap; font-size:0.85em }
+.source-card .meta > span + span::before,
+.source-meta > span + span::before { content:'\00b7'; margin:0 6px }
+.preview-code { margin-top:8px; background:#0b1220; color:#d1d5db; padding:10px; border-radius:8px; overflow:auto }
 
 .repositories .index-form { display:flex; flex-direction:column; gap:8px; max-width:640px }
 .index-form label { display:flex; flex-direction:column; gap:6px }
 .index-form input { padding:8px; border-radius:6px; border:1px solid var(--border) }
 .index-form .controls { margin-top:8px }
 .index-form button { padding:8px 12px; border-radius:6px; background:#06b6d4; border:none; color:white }
+
+.result-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap:12px; margin-top:12px }
+.metric { display:flex; flex-direction:column; gap:6px; padding:12px }
+.metric .value { font-weight:700; font-size:16px }
 
 .error { color: #b91c1c; margin-top:8px }
 
