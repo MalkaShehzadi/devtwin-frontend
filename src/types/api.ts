@@ -28,6 +28,7 @@ export type ChatAskRequest = {
   repository_id?: string
   question: string
   conversation_id?: string
+  top_k?: number
 }
 
 export type ChatAskResponse = {

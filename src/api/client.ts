@@ -8,10 +8,11 @@ import type {
   APIError,
 } from '../types/api'
 
-const BASE = (import.meta.env.VITE_API_BASE_URL as string) || 'http://127.0.0.1:8000'
+export const API_BASE_URL =
+  (import.meta.env.VITE_API_BASE_URL as string) || 'http://127.0.0.1:8000'
 
 async function request<T>(path: string, opts: RequestInit = {}) {
-  const url = `${BASE}${path}`
+  const url = `${API_BASE_URL}${path}`
   try {
     const res = await fetch(url, {
       headers: { 'Content-Type': 'application/json' },
@@ -36,6 +37,15 @@ async function request<T>(path: string, opts: RequestInit = {}) {
       throw err
     }
     throw e
+  }
+}
+
+export async function checkBackendHealth(signal?: AbortSignal): Promise<boolean> {
+  try {
+    const response = await fetch(`${API_BASE_URL}/health`, { signal })
+    return response.ok
+  } catch {
+    return false
   }
 }
 

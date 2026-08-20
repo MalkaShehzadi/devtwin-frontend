@@ -85,3 +85,12 @@ export function saveSelectedRepositoryId(repositoryId: string | undefined) {
     // Storage can be unavailable; selection still works for this session.
   }
 }
+
+export function clearRepositoryStorage() {
+  try {
+    localStorage.removeItem(REPOSITORIES_STORAGE_KEY)
+    localStorage.removeItem(SELECTED_REPOSITORY_STORAGE_KEY)
+  } catch {
+    // Storage can be unavailable; the app can still clear its in-memory state.
+  }
+}

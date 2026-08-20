@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import Sidebar from './components/Sidebar'
 import ChatPage from './pages/ChatPage'
 import RepositoriesPage from './pages/RepositoriesPage'
-import ComingSoonPage from './pages/ComingSoonPage'
+import SettingsPage from './pages/SettingsPage'
 import ConversationsPage from './pages/ConversationsPage'
 import type { ConversationDetail, RepositoryIndexResponse } from './types/api'
 import {
@@ -10,27 +10,48 @@ import {
   loadSelectedRepositoryId,
   saveRepositories,
   saveSelectedRepositoryId,
+  clearRepositoryStorage,
 } from './utils/repositoryStorage'
 import './App.css'
+import {
+  clearSettingsStorage,
+  DEFAULT_SETTINGS,
+  loadSettings,
+  saveSettings,
+  type LocalSettings,
+} from './utils/settingsStorage'
 
 export default function App() {
   const [page, setPage] = useState<'chat' | 'repositories' | 'conversations' | 'settings'>('chat')
   const [repositories, setRepositories] = useState<RepositoryIndexResponse[]>(loadRepositories)
+  const [settings, setSettings] = useState<LocalSettings>(loadSettings)
   const [selectedRepositoryId, setSelectedRepositoryId] = useState<string | undefined>(
     () => {
       const savedRepositoryId = loadSelectedRepositoryId()
-      return repositories.some(
-        (repository) => repository.repository_id === savedRepositoryId,
-      )
+      const initialSettings = loadSettings()
+      const preferredRepositoryId = initialSettings.rememberLastRepository
         ? savedRepositoryId
-        : repositories[0]?.repository_id
+        : initialSettings.defaultRepositoryId
+      return repositories.some(
+        (repository) => repository.repository_id === preferredRepositoryId,
+      )
+        ? preferredRepositoryId
+        : repositories.some((repository) => repository.repository_id === initialSettings.defaultRepositoryId)
+          ? initialSettings.defaultRepositoryId
+          : repositories[0]?.repository_id
     },
   )
   const [reopenedConversation, setReopenedConversation] = useState<ConversationDetail>()
 
   useEffect(() => {
-    saveSelectedRepositoryId(selectedRepositoryId)
-  }, [selectedRepositoryId])
+    saveSelectedRepositoryId(settings.rememberLastRepository ? selectedRepositoryId : undefined)
+  }, [selectedRepositoryId, settings.rememberLastRepository])
+
+  useEffect(() => {
+    saveSettings(settings)
+    if (settings.theme === 'system') delete document.documentElement.dataset.theme
+    else document.documentElement.dataset.theme = settings.theme
+  }, [settings])
 
   function addRepository(repository: RepositoryIndexResponse) {
     setRepositories((current) => {
@@ -46,12 +67,16 @@ export default function App() {
       return updated
     })
     setSelectedRepositoryId(repository.repository_id)
-    saveSelectedRepositoryId(repository.repository_id)
+    if (settings.rememberLastRepository) saveSelectedRepositoryId(repository.repository_id)
   }
 
   function changeRepository(repositoryId: string | undefined) {
     setSelectedRepositoryId(repositoryId)
-    saveSelectedRepositoryId(repositoryId)
+    if (settings.rememberLastRepository) saveSelectedRepositoryId(repositoryId)
+  }
+
+  function updateSettings(updates: Partial<LocalSettings>) {
+    setSettings((current) => ({ ...current, ...updates }))
   }
 
   function handleNavigate(p: typeof page) {
@@ -94,6 +119,7 @@ export default function App() {
             selectedRepositoryId={selectedRepositoryId}
             onChangeRepository={changeRepository}
             initialConversation={reopenedConversation}
+            settings={settings}
           />
         )}
         {page === 'repositories' && (
@@ -110,7 +136,26 @@ export default function App() {
             onOpenConversation={openConversation}
           />
         )}
-        {page === 'settings' && <ComingSoonPage title="Settings" />}
+        {page === 'settings' && (
+          <SettingsPage
+            repositories={repositories}
+            settings={settings}
+            onUpdateSettings={updateSettings}
+            onClearRepositoryPreferences={() => {
+              clearRepositoryStorage()
+              setRepositories([])
+              setSelectedRepositoryId(undefined)
+              updateSettings({ defaultRepositoryId: undefined })
+            }}
+            onClearAllPreferences={() => {
+              clearRepositoryStorage()
+              clearSettingsStorage()
+              setRepositories([])
+              setSelectedRepositoryId(undefined)
+              setSettings({ ...DEFAULT_SETTINGS })
+            }}
+          />
+        )}
       </main>
     </div>
   )

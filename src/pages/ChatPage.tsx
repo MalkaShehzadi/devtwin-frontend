@@ -8,6 +8,7 @@ import type {
   SourceItem,
 } from '../types/api'
 import { ChatMessage } from '../components/ChatMessage'
+import type { LocalSettings } from '../utils/settingsStorage'
 
 function repositoryLabel(repository: RepositoryIndexResponse) {
   try {
@@ -29,11 +30,13 @@ export default function ChatPage({
   selectedRepositoryId,
   onChangeRepository,
   initialConversation,
+  settings,
 }: {
   repositories: RepositoryIndexResponse[]
   selectedRepositoryId?: string
   onChangeRepository: (repositoryId: string | undefined) => void
   initialConversation?: ConversationDetail
+  settings: LocalSettings
 }) {
   const [conversationId, setConversationId] = useState<string | undefined>(
     initialConversation?.conversation_id,
@@ -67,6 +70,7 @@ export default function ChatPage({
         repository_id: selectedRepositoryId,
         question: q,
         conversation_id: conversationId,
+        top_k: settings.defaultSourceCount,
       }
       const resp: ChatAskResponse = await chatAsk(payload)
       setConversationId(resp.conversation_id || conversationId)
@@ -146,7 +150,7 @@ export default function ChatPage({
             </div>
           ) : (
             messages.map((m, i) => (
-              <ChatMessage key={i} role={m.role} text={m.text} sources={m.sources} />
+              <ChatMessage key={i} role={m.role} text={m.text} sources={m.sources} settings={settings} />
             ))
           )}
         </div>

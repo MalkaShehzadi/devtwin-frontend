@@ -1,44 +1,28 @@
 import type { SourceItem } from '../types/api'
+import type { LocalSettings } from '../utils/settingsStorage'
 import MarkdownRenderer from './MarkdownRenderer'
+import SourceList from './SourceList'
 
-export function ChatMessage({
-  role,
-  text,
-  sources,
-}: {
+export function ChatMessage({ role, text, sources, settings }: {
   role: 'user' | 'assistant'
   text: string
   sources?: SourceItem[]
+  settings: LocalSettings
 }) {
   return (
     <div className={`chat-message ${role}`}>
       <div className="bubble">
         <div className="message-text">
-          {role === 'assistant' ? (
-            <MarkdownRenderer text={text} />
-          ) : (
-            <>{text}</>
-          )}
+          {role === 'assistant' ? <MarkdownRenderer text={text} /> : <>{text}</>}
         </div>
       </div>
-      {role === 'assistant' && sources && sources.length > 0 && (
-        <div className="sources">
-          {sources.map((s, i) => (
-            <div className="source-card" key={s.chunk_id || i}>
-              <div className="path">{s.relative_path}</div>
-              <div className="meta">
-                {s.start_line != null && s.end_line != null && (
-                  <span>
-                    Lines {s.start_line}–{s.end_line}
-                  </span>
-                )}
-                {s.score != null && (
-                  <span className="score">Score {s.score.toFixed(3)}</span>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
+      {role === 'assistant' && (
+        <SourceList
+          sources={sources}
+          showScores={settings.showSimilarityScores}
+          showPreviews={settings.showSourcePreviews}
+          compact={settings.compactSourceCards}
+        />
       )}
     </div>
   )
