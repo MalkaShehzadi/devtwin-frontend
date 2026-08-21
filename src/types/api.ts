@@ -3,15 +3,20 @@ export type RepositoryIndexRequest = {
   branch?: string
 }
 
-export type RepositoryIndexResponse = {
-  repository_url: string
+export type RepositorySummary = {
   repository_id: string
+  repository_url: string
   branch?: string
+  status?: string
+  created_at?: string
+  updated_at?: string
+}
+
+export type RepositoryIndexResponse = RepositorySummary & {
   files_loaded?: number
   chunks_created?: number
   chunks_embedded?: number
   chunks_stored?: number
-  status?: string
 }
 
 export type SourceItem = {

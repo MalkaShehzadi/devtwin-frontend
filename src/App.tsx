@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useState } from 'react'
 import {
   ClerkLoading,
   Show,
@@ -6,17 +6,16 @@ import {
   SignUpButton,
   UserButton,
   useAuth,
+  useUser,
 } from '@clerk/react'
 import Sidebar from './components/Sidebar'
 import ChatPage from './pages/ChatPage'
 import RepositoriesPage from './pages/RepositoriesPage'
 import SettingsPage from './pages/SettingsPage'
 import ConversationsPage from './pages/ConversationsPage'
-import type { ConversationDetail, RepositoryIndexResponse } from './types/api'
+import type { ConversationDetail, RepositoryIndexResponse, RepositorySummary } from './types/api'
 import {
-  loadRepositories,
   loadSelectedRepositoryId,
-  saveRepositories,
   saveSelectedRepositoryId,
   clearRepositoryStorage,
 } from './utils/repositoryStorage'
@@ -31,6 +30,7 @@ import {
 import {
   clearAuthTokenProvider,
   configureAuthTokenProvider,
+  listRepositories,
 } from './api/client'
 
 export default function App() {
@@ -74,6 +74,7 @@ function AuthPage() {
 
 function AuthenticatedApp() {
   const { getToken, isLoaded, isSignedIn } = useAuth()
+  const { user } = useUser()
 
   useLayoutEffect(() => {
     if (!isLoaded || !isSignedIn) return
@@ -89,34 +90,97 @@ function AuthenticatedApp() {
     return <div className="app-loading" role="status">Loading DevTwin...</div>
   }
 
-  return <DevTwinApp />
+  return <DevTwinApp key={user?.id ?? 'signed-in'} />
 }
 
 function DevTwinApp() {
+  const { user } = useUser()
+  const userId = user?.id
   const [page, setPage] = useState<'chat' | 'repositories' | 'conversations' | 'settings'>('chat')
-  const [repositories, setRepositories] = useState<RepositoryIndexResponse[]>(loadRepositories)
+  const [repositories, setRepositories] = useState<RepositoryIndexResponse[]>([])
   const [settings, setSettings] = useState<LocalSettings>(loadSettings)
-  const [selectedRepositoryId, setSelectedRepositoryId] = useState<string | undefined>(
-    () => {
-      const savedRepositoryId = loadSelectedRepositoryId()
-      const initialSettings = loadSettings()
-      const preferredRepositoryId = initialSettings.rememberLastRepository
-        ? savedRepositoryId
-        : initialSettings.defaultRepositoryId
-      return repositories.some(
-        (repository) => repository.repository_id === preferredRepositoryId,
-      )
-        ? preferredRepositoryId
-        : repositories.some((repository) => repository.repository_id === initialSettings.defaultRepositoryId)
-          ? initialSettings.defaultRepositoryId
-          : repositories[0]?.repository_id
-    },
-  )
+  const [initialRepositoryPreferences] = useState(() => ({
+    rememberLastRepository: settings.rememberLastRepository,
+    defaultRepositoryId: settings.defaultRepositoryId,
+  }))
+  const [selectedRepositoryId, setSelectedRepositoryId] = useState<string | undefined>()
+  const [repositoriesError, setRepositoriesError] = useState<string | null>(null)
+  const [repositoriesLoading, setRepositoriesLoading] = useState(false)
   const [reopenedConversation, setReopenedConversation] = useState<ConversationDetail>()
 
+  const loadRepositoriesForUser = useCallback(async (
+    preferredRepositoryId?: string,
+    isActive: () => boolean = () => true,
+  ) => {
+    if (!userId) return
+
+    const rememberedRepositoryId = initialRepositoryPreferences.rememberLastRepository
+      ? loadSelectedRepositoryId(userId)
+      : undefined
+
+    await Promise.resolve()
+    setRepositoriesLoading(true)
+    setRepositoriesError(null)
+
+    try {
+      const items: RepositorySummary[] = await listRepositories()
+      if (!isActive()) return
+
+      const ownedRepositories = items.map((item) => ({
+        ...item,
+        repository_id: item.repository_id,
+        repository_url: item.repository_url,
+      }))
+      const repositoryExists = (repositoryId?: string) => Boolean(
+        repositoryId && ownedRepositories.some(
+          (repository) => repository.repository_id === repositoryId,
+        ),
+      )
+      const nextRepositoryId = repositoryExists(preferredRepositoryId)
+        ? preferredRepositoryId
+        : repositoryExists(rememberedRepositoryId)
+          ? rememberedRepositoryId
+          : repositoryExists(initialRepositoryPreferences.defaultRepositoryId)
+            ? initialRepositoryPreferences.defaultRepositoryId
+            : ownedRepositories[0]?.repository_id
+
+      setRepositories(ownedRepositories)
+      setSelectedRepositoryId(nextRepositoryId)
+    } catch (requestError: unknown) {
+      if (!isActive()) return
+
+      const status = typeof requestError === 'object' && requestError && 'status' in requestError
+        ? Number((requestError as { status?: number }).status)
+        : undefined
+
+      setRepositories([])
+      setSelectedRepositoryId(undefined)
+      if (status === 401) {
+        setRepositoriesError('Your session has expired. Please sign in again.')
+      } else if (status === 0 || status === 503) {
+        setRepositoriesError('Unable to load your repositories right now. Please try again.')
+      } else {
+        setRepositoriesError('Unable to load your repositories.')
+      }
+    } finally {
+      if (isActive()) setRepositoriesLoading(false)
+    }
+  }, [initialRepositoryPreferences, userId])
+
   useEffect(() => {
-    saveSelectedRepositoryId(settings.rememberLastRepository ? selectedRepositoryId : undefined)
-  }, [selectedRepositoryId, settings.rememberLastRepository])
+    let active = true
+    void Promise.resolve().then(() => {
+      if (active) return loadRepositoriesForUser(undefined, () => active)
+    })
+
+    return () => {
+      active = false
+    }
+  }, [loadRepositoriesForUser])
+
+  useEffect(() => {
+    saveSelectedRepositoryId(settings.rememberLastRepository ? selectedRepositoryId : undefined, userId)
+  }, [selectedRepositoryId, settings.rememberLastRepository, userId])
 
   useEffect(() => {
     saveSettings(settings)
@@ -124,26 +188,9 @@ function DevTwinApp() {
     else document.documentElement.dataset.theme = settings.theme
   }, [settings])
 
-  function addRepository(repository: RepositoryIndexResponse) {
-    setRepositories((current) => {
-      const existingIndex = current.findIndex(
-        (item) => item.repository_id === repository.repository_id,
-      )
-      const updated = [...current]
-
-      if (existingIndex === -1) updated.push(repository)
-      else updated[existingIndex] = repository
-
-      saveRepositories(updated)
-      return updated
-    })
-    setSelectedRepositoryId(repository.repository_id)
-    if (settings.rememberLastRepository) saveSelectedRepositoryId(repository.repository_id)
-  }
-
   function changeRepository(repositoryId: string | undefined) {
     setSelectedRepositoryId(repositoryId)
-    if (settings.rememberLastRepository) saveSelectedRepositoryId(repositoryId)
+    if (settings.rememberLastRepository) saveSelectedRepositoryId(repositoryId, userId)
   }
 
   function updateSettings(updates: Partial<LocalSettings>) {
@@ -160,22 +207,12 @@ function DevTwinApp() {
       (repository) => repository.repository_id === conversation.repository_id,
     )
 
-    if (!repositoryExists) {
-      setRepositories((current) => {
-        const updated = [
-          ...current,
-          {
-            repository_id: conversation.repository_id,
-            repository_url: '',
-            status: 'history-only',
-          },
-        ]
-        saveRepositories(updated)
-        return updated
-      })
+    if (repositoryExists) {
+      changeRepository(conversation.repository_id)
+    } else {
+      setSelectedRepositoryId(undefined)
     }
 
-    changeRepository(conversation.repository_id)
     setReopenedConversation(conversation)
     setPage('chat')
   }
@@ -194,13 +231,15 @@ function DevTwinApp() {
             onChangeRepository={changeRepository}
             initialConversation={reopenedConversation}
             settings={settings}
+            repositoriesError={repositoriesError}
+            repositoriesLoading={repositoriesLoading}
           />
         )}
         {page === 'repositories' && (
           <RepositoriesPage
             onAdd={(r) => {
-              addRepository(r)
               setPage('chat')
+              void loadRepositoriesForUser(r.repository_id)
             }}
           />
         )}
@@ -216,15 +255,13 @@ function DevTwinApp() {
             settings={settings}
             onUpdateSettings={updateSettings}
             onClearRepositoryPreferences={() => {
-              clearRepositoryStorage()
-              setRepositories([])
+              clearRepositoryStorage(userId)
               setSelectedRepositoryId(undefined)
               updateSettings({ defaultRepositoryId: undefined })
             }}
             onClearAllPreferences={() => {
-              clearRepositoryStorage()
+              clearRepositoryStorage(userId)
               clearSettingsStorage()
-              setRepositories([])
               setSelectedRepositoryId(undefined)
               setSettings({ ...DEFAULT_SETTINGS })
             }}

@@ -1,6 +1,7 @@
 import type {
   RepositoryIndexRequest,
   RepositoryIndexResponse,
+  RepositorySummary,
   ChatAskRequest,
   ChatAskResponse,
   ConversationDetail,
@@ -77,6 +78,10 @@ export async function checkBackendHealth(signal?: AbortSignal): Promise<boolean>
   } catch {
     return false
   }
+}
+
+export async function listRepositories(): Promise<RepositorySummary[]> {
+  return request<RepositorySummary[]>('/repositories')
 }
 
 export async function indexRepository(

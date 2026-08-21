@@ -31,12 +31,16 @@ export default function ChatPage({
   onChangeRepository,
   initialConversation,
   settings,
+  repositoriesError,
+  repositoriesLoading,
 }: {
   repositories: RepositoryIndexResponse[]
   selectedRepositoryId?: string
   onChangeRepository: (repositoryId: string | undefined) => void
   initialConversation?: ConversationDetail
   settings: LocalSettings
+  repositoriesError?: string | null
+  repositoriesLoading?: boolean
 }) {
   const [conversationId, setConversationId] = useState<string | undefined>(
     initialConversation?.conversation_id,
@@ -51,10 +55,6 @@ export default function ChatPage({
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const inputRef = useRef<HTMLInputElement | null>(null)
-  const selectedRepository = repositories.find(
-    (repository) => repository.repository_id === selectedRepositoryId,
-  )
-
   function resetConversation() {
     setConversationId(undefined)
     setMessages([])
@@ -113,7 +113,7 @@ export default function ChatPage({
         <div className="repo-select">
           <label className="label">Repository</label>
           <div className="select-wrap">
-            <select value={selectedRepositoryId ?? ''} onChange={handleRepoChange} aria-label="Select repository">
+            <select value={selectedRepositoryId ?? ''} onChange={handleRepoChange} aria-label="Select repository" disabled={repositoriesLoading || repositories.length === 0}>
               <option value="">-- select repository --</option>
               {repositories.map((r) => (
                 <option key={r.repository_id} value={r.repository_id}>
@@ -128,11 +128,8 @@ export default function ChatPage({
         </div>
       </div>
 
-      {selectedRepository?.status === 'history-only' && (
-        <div className="repository-warning">
-          This repository was restored from conversation history. Indexing may still be required before continuing if its search data is no longer available.
-        </div>
-      )}
+      {repositoriesError && <div className="error">{repositoriesError}</div>}
+      {repositoriesLoading && <div className="empty-state card">Loading repositories...</div>}
 
       <div className="chat-body">
         <div className="messages" role="log" aria-live="polite">
