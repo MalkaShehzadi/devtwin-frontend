@@ -2,6 +2,9 @@
   position: relative;
   display: flex;
   min-height: 100vh;
+  min-height: 100dvh;
+  width: 100%;
+  min-width: 0;
 }
 
 .auth-page,
@@ -74,12 +77,18 @@
 .account-button:focus-within { outline: 3px solid var(--focus-ring); outline-offset: 2px }
 
 .sidebar {
+  flex: 0 0 220px;
   width: 220px;
   background: var(--sidebar);
   color: var(--sidebar-text);
   padding: 20px;
   box-sizing: border-box;
 }
+
+.sidebar-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:12px }
+.sidebar-close,
+.menu-button,
+.sidebar-backdrop { display:none }
 
 .sidebar .brand {
   font-weight: 700;
@@ -108,6 +117,9 @@
 
 .main {
   flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   padding: 68px 24px 24px;
   background: var(--bg);
 }
@@ -119,15 +131,18 @@
   display: flex;
   flex-direction: column;
   height: calc(100vh - 92px);
+  height: calc(100dvh - 92px);
+  min-width: 0;
 }
 
-.card { background:var(--surface); color:var(--text-secondary); border:1px solid var(--border); border-radius:12px; padding:12px }
+.page, .card { min-width:0; box-sizing:border-box }
+.card { max-width:100%; background:var(--surface); color:var(--text-secondary); border:1px solid var(--border); border-radius:12px; padding:12px }
 
 .chat-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:12px }
-.repo-select { display:flex; align-items:center; gap:12px }
+.repo-select { display:flex; align-items:center; gap:12px; min-width:0 }
 .repo-select .label { color:var(--text-primary); font-weight:600; margin-right:6px }
-.select-wrap { background:var(--input-bg); border-radius:8px; border:1px solid var(--border); padding:4px }
-.select-wrap select { color:var(--input-text); border:0; padding:8px 12px; background:var(--input-bg) }
+.select-wrap { min-width:0; background:var(--input-bg); border-radius:8px; border:1px solid var(--border); padding:4px }
+.select-wrap select { max-width:100%; color:var(--input-text); border:0; padding:8px 12px; background:var(--input-bg) }
 
 .chat-actions { display:flex; gap:8px }
 .btn { padding:8px 12px; color:var(--text-primary); border-radius:8px; border:1px solid transparent; background:transparent; cursor:pointer }
@@ -136,28 +151,28 @@
 .btn.ghost { background:transparent; border:1px solid var(--border) }
 .btn.ghost:hover { background:var(--surface-elevated) }
 
-.chat-body { flex: 1 1 auto; overflow:auto; padding:12px; background:transparent }
-.messages { display:flex; flex-direction:column; gap:16px; max-width:900px; margin:0 auto }
+.chat-body { flex:1 1 auto; min-height:0; min-width:0; overflow:auto; padding:12px; background:transparent }
+.messages { display:flex; flex-direction:column; gap:16px; width:100%; max-width:900px; min-width:0; margin:0 auto }
 
 .empty-state { text-align:left; padding:24px }
 .empty-state h3 { margin:0 0 6px; color:var(--text-primary) }
 .empty-state p { color:var(--text-secondary) }
 .empty-state .examples code { background:var(--code-bg); padding:2px 6px; border-radius:6px }
 
-.chat-input { display:flex; gap:8px; margin-top:12px; position:sticky; bottom:12px; align-items:center; max-width:900px; margin-left:auto; margin-right:auto }
-.chat-input input { flex:1 1 auto; padding:12px; color:var(--input-text); background:var(--input-bg); border-radius:10px; border:1px solid var(--border) }
+.chat-input { display:flex; width:100%; min-width:0; box-sizing:border-box; gap:8px; margin-top:12px; position:sticky; bottom:12px; align-items:center; max-width:900px; margin-left:auto; margin-right:auto }
+.chat-input input { flex:1 1 auto; min-width:0; padding:12px; color:var(--input-text); background:var(--input-bg); border-radius:10px; border:1px solid var(--border) }
 .chat-input button { padding:10px 16px; border-radius:10px; background:var(--accent); color:var(--accent-text); border:none }
 .chat-input button:hover:not(:disabled) { background:var(--accent-hover) }
 .chat-input button:disabled { opacity:.58; cursor:not-allowed }
 
-.chat-message { display:flex; flex-direction:column; gap:8px }
-.chat-message .bubble { padding:14px 16px; border-radius:12px; max-width:100%; box-shadow: var(--shadow) }
+.chat-message { display:flex; flex-direction:column; gap:8px; min-width:0; max-width:100% }
+.chat-message .bubble { box-sizing:border-box; min-width:0; padding:14px 16px; border-radius:12px; max-width:100%; overflow-wrap:anywhere; box-shadow:var(--shadow) }
 .chat-message.user { align-items:flex-end }
 .chat-message.user .bubble { background:var(--user-bubble); color:var(--user-bubble-text); border-radius:12px 12px 8px 12px }
 .chat-message.assistant { align-items:flex-start }
 .chat-message.assistant .bubble { background:var(--surface-elevated); color:var(--text-primary); border:1px solid var(--border); border-radius:12px 12px 12px 8px }
 
-.markdown { text-align:left }
+.markdown { min-width:0; max-width:100%; text-align:left; overflow-wrap:anywhere }
 .markdown > :first-child { margin-top:0 }
 .markdown > :last-child { margin-bottom:0 }
 .markdown ol,
@@ -167,18 +182,21 @@
 .markdown ul ul { list-style-type:circle }
 .markdown li { margin:4px 0; padding-left:2px }
 .markdown li > p { margin:0 }
-.markdown pre { margin:10px 0; overflow:auto }
+.markdown pre { max-width:100%; margin:10px 0; overflow-x:auto }
 .markdown pre code { display:block; padding:10px; white-space:pre }
+.markdown table { display:block; width:max-content; max-width:100%; overflow-x:auto; border-collapse:collapse }
+.markdown th, .markdown td { padding:6px 10px; border:1px solid var(--border); white-space:nowrap }
+.markdown a { overflow-wrap:anywhere }
 
-.sources { margin-top:6px; display:flex; gap:10px; flex-wrap:wrap }
-.source-card { border:1px solid var(--border); padding:10px; color:var(--text-secondary); border-radius:10px; background:var(--surface-elevated); min-width:220px; max-width:420px }
+.sources { margin-top:6px; display:flex; gap:10px; flex-wrap:wrap; min-width:0; max-width:100% }
+.source-card { box-sizing:border-box; border:1px solid var(--border); padding:10px; color:var(--text-secondary); border-radius:10px; background:var(--surface-elevated); min-width:min(220px, 100%); max-width:420px }
 .source-path { color:var(--text-primary); font-weight:600; overflow-wrap:anywhere }
 .source-head { display:flex; justify-content:space-between; align-items:center; gap:8px }
 .source-card .meta,
 .source-meta { display:flex; align-items:center; flex-wrap:wrap; color:var(--text-muted); font-size:0.85em }
 .source-card .meta > span + span::before,
 .source-meta > span + span::before { content:'\00b7'; margin:0 6px }
-.preview-code { margin-top:8px; background:var(--code-bg); color:var(--code-text); border:1px solid var(--border); padding:10px; border-radius:8px; overflow:auto }
+.preview-code { box-sizing:border-box; max-width:100%; margin-top:8px; background:var(--code-bg); color:var(--code-text); border:1px solid var(--border); padding:10px; border-radius:8px; overflow-x:auto }
 .preview-code code { color:inherit; background:transparent }
 .source-preview button { margin-top:10px; padding:4px 0; color:var(--accent); background:transparent; border:0; cursor:pointer; font:inherit; font-size:0.82rem }
 .source-preview button:hover { color:var(--accent-hover) }
@@ -186,9 +204,9 @@
 .source-list.compact .source-path { font-size:0.85rem }
 .source-list.compact .source-preview button { margin-top:5px }
 
-.repositories .index-form { display:flex; flex-direction:column; gap:8px; max-width:640px }
+.repositories .index-form { display:flex; width:100%; flex-direction:column; gap:8px; max-width:640px }
 .index-form label { display:flex; flex-direction:column; gap:6px; color:var(--text-primary) }
-.index-form input { padding:8px; color:var(--input-text); background:var(--input-bg); border-radius:6px; border:1px solid var(--border) }
+.index-form input { width:100%; min-width:0; box-sizing:border-box; padding:8px; color:var(--input-text); background:var(--input-bg); border-radius:6px; border:1px solid var(--border) }
 .index-form .controls { margin-top:8px }
 .index-form button { padding:8px 12px; border-radius:6px; background:var(--accent); border:none; color:var(--accent-text) }
 .index-form button:hover:not(:disabled) { background:var(--accent-hover) }
@@ -212,7 +230,7 @@
 .conversation-card:hover:not(:disabled) { background:var(--surface-elevated); border-color:var(--accent) }
 .conversation-card:disabled { cursor:wait; opacity:0.7 }
 .conversation-title { color:var(--text-h); font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
-.conversation-repository { grid-column:1; color:var(--text-secondary); font-family:var(--mono); font-size:0.85em }
+.conversation-repository { grid-column:1; min-width:0; color:var(--text-secondary); font-family:var(--mono); font-size:0.85em; overflow-wrap:anywhere }
 .conversation-meta { grid-column:2; grid-row:1 / span 2; align-self:center; color:var(--text-muted); font-size:0.85em }
 .conversation-opening { grid-column:1 / -1; color:var(--accent); font-size:0.85em }
 
@@ -273,5 +291,141 @@
   .setting-row { flex-direction:column }
   .setting-row select { width:100%; max-width:none; flex-basis:auto }
   .setting-row .toggle { align-self:flex-start }
+}
+
+@media (max-width: 1023px) {
+  .app-root { display:block }
+
+  .menu-button {
+    position:fixed;
+    z-index:40;
+    top:16px;
+    left:20px;
+    display:grid;
+    place-items:center;
+    width:40px;
+    height:40px;
+    padding:0;
+    color:var(--text-primary);
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:10px;
+    box-shadow:var(--shadow);
+    cursor:pointer;
+    font-size:1.2rem;
+  }
+
+  .sidebar {
+    position:fixed;
+    z-index:60;
+    inset:0 auto 0 0;
+    width:min(280px, 85vw);
+    height:100vh;
+    height:100dvh;
+    padding:20px;
+    overflow-y:auto;
+    transform:translateX(-105%);
+    transition:transform 180ms ease-out;
+    box-shadow:8px 0 24px rgba(0, 0, 0, 0.28);
+  }
+
+  .sidebar.open { transform:translateX(0) }
+  .sidebar .brand { margin-bottom:20px }
+  .sidebar-close {
+    display:grid;
+    place-items:center;
+    width:36px;
+    height:36px;
+    padding:0;
+    color:var(--sidebar-text);
+    background:transparent;
+    border:1px solid color-mix(in srgb, var(--sidebar-text) 35%, transparent);
+    border-radius:8px;
+    cursor:pointer;
+    font-size:1.5rem;
+    line-height:1;
+  }
+
+  .sidebar-backdrop {
+    position:fixed;
+    z-index:50;
+    inset:0;
+    display:block;
+    width:100%;
+    height:100%;
+    padding:0;
+    background:rgba(3, 8, 18, 0.58);
+    border:0;
+    cursor:pointer;
+  }
+
+  .main { min-height:100vh; min-height:100dvh; padding:72px 24px 24px }
+  .account-button { position:fixed; z-index:40; top:18px; right:24px }
+  .chat { height:calc(100vh - 96px); height:calc(100dvh - 96px) }
+}
+
+@media (max-width: 767px) {
+  .main { padding:68px 16px 16px }
+  .menu-button { top:14px; left:16px }
+  .account-button { top:16px; right:16px }
+  .chat { height:calc(100vh - 84px); height:calc(100dvh - 84px) }
+
+  .chat-header { flex-direction:column; align-items:stretch; padding:12px }
+  .repo-select { flex-direction:column; align-items:stretch; gap:6px }
+  .repo-select .label { margin-right:0 }
+  .select-wrap { width:100%; box-sizing:border-box }
+  .select-wrap select { width:100% }
+  .chat-actions { width:100%; flex-direction:column; align-items:stretch }
+  .chat-actions .btn { width:100%; white-space:normal }
+  .chat-body { padding:8px 0 }
+  .chat-message.user .bubble { max-width:92% }
+  .chat-message.assistant .bubble { width:100% }
+  .sources { flex-direction:column; flex-wrap:nowrap }
+  .source-card,
+  .source-list.compact .source-card { width:100%; min-width:0; max-width:none }
+  .source-head { align-items:flex-start; flex-direction:column; gap:4px }
+  .chat-input { bottom:0; padding:8px }
+  .chat-input button { flex:0 0 auto }
+
+  .repositories .index-form { max-width:none }
+  .index-form .controls, .index-form button { width:100% }
+  .index-form button { min-height:42px }
+  .result-grid { grid-template-columns:repeat(2, minmax(0, 1fr)) }
+
+  .conversations-header { align-items:stretch; flex-direction:column }
+  .conversations-header label { align-items:stretch; flex-direction:column; gap:6px }
+  .conversations-header select { width:100%; box-sizing:border-box }
+  .conversation-card { grid-template-columns:1fr }
+  .conversation-title { white-space:normal; overflow-wrap:anywhere }
+  .conversation-meta { grid-column:1; grid-row:auto; white-space:normal }
+
+  .settings-page { width:100%; padding-bottom:24px }
+  .settings-card { padding-left:16px; padding-right:16px }
+  .setting-row { flex-direction:column; align-items:stretch; gap:10px }
+  .setting-row select { width:100%; max-width:none; flex-basis:auto; box-sizing:border-box }
+  .setting-row .toggle { align-self:flex-start }
+  .action-row .btn, .danger-zone .btn { width:100%; align-self:stretch; white-space:normal }
+  .danger-zone { margin-left:-16px; margin-right:-16px; padding-left:16px; padding-right:16px }
+  .about-card { grid-template-columns:minmax(0, 1fr) auto }
+}
+
+@media (max-width: 520px) {
+  .result-grid { grid-template-columns:1fr }
+  .metric { overflow-wrap:anywhere }
+  .about-card { grid-template-columns:1fr }
+  .about-card .version { justify-self:start }
+  .project-links { grid-column:1 }
+}
+
+@media (max-width: 360px) {
+  .main { padding-right:12px; padding-left:12px }
+  .chat-input { gap:6px }
+  .chat-input input { padding:10px }
+  .chat-input button { padding:10px 12px }
+  .empty-state { padding:18px }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar { transition:none }
 }
 
