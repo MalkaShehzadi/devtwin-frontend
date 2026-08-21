@@ -1,7 +1,77 @@
 .app-root {
+  position: relative;
   display: flex;
   min-height: 100vh;
 }
+
+.auth-page,
+.app-loading {
+  min-height: 100svh;
+  box-sizing: border-box;
+  background: var(--bg);
+}
+
+.auth-page {
+  display: grid;
+  place-items: center;
+  padding: 32px 20px;
+}
+
+.auth-card {
+  width: min(100%, 520px);
+  box-sizing: border-box;
+  padding: 44px;
+  color: var(--text-secondary);
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+}
+
+.auth-logo {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--accent-text);
+  background: var(--accent);
+  border-radius: 12px;
+  font-size: 0.84rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.auth-brand { margin-top: 16px; color: var(--text-primary); font-weight: 700 }
+.auth-card h1 { margin: 12px 0; font-size: clamp(2rem, 6vw, 2.7rem); line-height: 1.08 }
+.auth-copy { max-width: 44ch; color: var(--text-secondary); line-height: 1.6 }
+.auth-actions { display: flex; gap: 10px; margin-top: 28px }
+.auth-primary-button,
+.auth-secondary-button {
+  min-height: 42px;
+  padding: 9px 16px;
+  border-radius: 9px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.auth-primary-button { color: var(--accent-text); background: var(--accent); border: 1px solid var(--accent) }
+.auth-primary-button:hover { background: var(--accent-hover); border-color: var(--accent-hover) }
+.auth-secondary-button { color: var(--text-primary); background: var(--input-bg); border: 1px solid var(--border) }
+.auth-secondary-button:hover { border-color: var(--accent); background: var(--surface-elevated) }
+.app-loading { display: grid; place-items: center; color: var(--text-secondary); font-weight: 600 }
+.account-button {
+  position: absolute;
+  z-index: 10;
+  top: 18px;
+  right: 24px;
+  display: flex;
+  padding: 3px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  box-shadow: var(--shadow);
+}
+.account-button:focus-within { outline: 3px solid var(--focus-ring); outline-offset: 2px }
 
 .sidebar {
   width: 220px;
@@ -38,7 +108,7 @@
 
 .main {
   flex: 1 1 auto;
-  padding: 24px;
+  padding: 68px 24px 24px;
   background: var(--bg);
 }
 
@@ -48,7 +118,7 @@
 .chat {
   display: flex;
   flex-direction: column;
-  height: calc(100vh - 48px);
+  height: calc(100vh - 92px);
 }
 
 .card { background:var(--surface); color:var(--text-secondary); border:1px solid var(--border); border-radius:12px; padding:12px }
@@ -183,12 +253,20 @@
   .conversation-card { grid-template-columns:1fr }
   .conversation-meta { grid-column:1; grid-row:auto }
   .main { padding:18px }
+  .main { padding-top:68px }
+  .account-button { right:18px }
   .settings-card { padding-left:16px; padding-right:16px }
   .setting-row { align-items:flex-start; gap:12px }
   .setting-row select { flex-basis:150px; max-width:46% }
   .action-row, .danger-zone { flex-direction:column; align-items:stretch }
   .danger-zone { margin-left:-16px; margin-right:-16px; padding-left:16px; padding-right:16px }
   .action-row .btn, .danger-zone .btn { align-self:flex-start }
+}
+
+@media (max-width: 480px) {
+  .auth-card { padding: 30px 22px }
+  .auth-actions { flex-direction: column }
+  .auth-actions button { width: 100% }
 }
 
 @media (max-width: 480px) {

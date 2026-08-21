@@ -11,28 +11,58 @@ import type {
 export const API_BASE_URL =
   (import.meta.env.VITE_API_BASE_URL as string) || 'http://127.0.0.1:8000'
 
+type TokenProvider = () => Promise<string | null>
+
+let tokenProvider: TokenProvider | undefined
+
+export function configureAuthTokenProvider(provider: TokenProvider) {
+  tokenProvider = provider
+}
+
+export function clearAuthTokenProvider() {
+  tokenProvider = undefined
+}
+
+type RequestError = Error & {
+  status: number
+  body?: APIError
+}
+
 async function request<T>(path: string, opts: RequestInit = {}) {
   const url = `${API_BASE_URL}${path}`
   try {
+    const token = tokenProvider ? await tokenProvider() : null
+    const headers = new Headers(opts.headers)
+
+    if (!headers.has('Content-Type')) {
+      headers.set('Content-Type', 'application/json')
+    }
+
+    if (token) {
+      headers.set('Authorization', `Bearer ${token}`)
+    }
+
     const res = await fetch(url, {
-      headers: { 'Content-Type': 'application/json' },
       ...opts,
+      headers,
     })
     if (!res.ok) {
       let body: APIError | undefined = undefined
       try {
         body = await res.json()
-      } catch (_) {}
-      const err: any = new Error(body?.detail || `HTTP ${res.status}`)
+      } catch {
+        // The backend may return a non-JSON error response.
+      }
+      const err = new Error(body?.detail || `HTTP ${res.status}`) as RequestError
       err.status = res.status
       err.body = body
       throw err
     }
     const data = await res.json()
     return data as T
-  } catch (e: any) {
+  } catch (e: unknown) {
     if (e instanceof TypeError) {
-      const err: any = new Error('Network error')
+      const err = new Error('Network error') as RequestError
       err.status = 0
       throw err
     }

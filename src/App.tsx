@@ -1,4 +1,12 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
+import {
+  ClerkLoading,
+  Show,
+  SignInButton,
+  SignUpButton,
+  UserButton,
+  useAuth,
+} from '@clerk/react'
 import Sidebar from './components/Sidebar'
 import ChatPage from './pages/ChatPage'
 import RepositoriesPage from './pages/RepositoriesPage'
@@ -20,8 +28,71 @@ import {
   saveSettings,
   type LocalSettings,
 } from './utils/settingsStorage'
+import {
+  clearAuthTokenProvider,
+  configureAuthTokenProvider,
+} from './api/client'
 
 export default function App() {
+  return (
+    <>
+      <ClerkLoading>
+        <div className="app-loading" role="status">Loading DevTwin...</div>
+      </ClerkLoading>
+      <Show when="signed-out">
+        <AuthPage />
+      </Show>
+      <Show when="signed-in">
+        <AuthenticatedApp />
+      </Show>
+    </>
+  )
+}
+
+function AuthPage() {
+  return (
+    <main className="auth-page">
+      <section className="auth-card" aria-labelledby="auth-title">
+        <div className="auth-logo" aria-hidden="true">DT</div>
+        <p className="auth-brand">DevTwin</p>
+        <h1 id="auth-title">Understand your codebase with AI</h1>
+        <p className="auth-copy">
+          Ask questions, explore sources, and keep your repository conversations private to your account.
+        </p>
+        <div className="auth-actions">
+          <SignInButton mode="modal">
+            <button type="button" className="auth-primary-button">Sign in</button>
+          </SignInButton>
+          <SignUpButton mode="modal">
+            <button type="button" className="auth-secondary-button">Create account</button>
+          </SignUpButton>
+        </div>
+      </section>
+    </main>
+  )
+}
+
+function AuthenticatedApp() {
+  const { getToken, isLoaded, isSignedIn } = useAuth()
+
+  useLayoutEffect(() => {
+    if (!isLoaded || !isSignedIn) return
+
+    configureAuthTokenProvider(() => getToken())
+
+    return () => {
+      clearAuthTokenProvider()
+    }
+  }, [getToken, isLoaded, isSignedIn])
+
+  if (!isLoaded || !isSignedIn) {
+    return <div className="app-loading" role="status">Loading DevTwin...</div>
+  }
+
+  return <DevTwinApp />
+}
+
+function DevTwinApp() {
   const [page, setPage] = useState<'chat' | 'repositories' | 'conversations' | 'settings'>('chat')
   const [repositories, setRepositories] = useState<RepositoryIndexResponse[]>(loadRepositories)
   const [settings, setSettings] = useState<LocalSettings>(loadSettings)
@@ -112,6 +183,9 @@ export default function App() {
   return (
     <div className="app-root">
       <Sidebar active={page} onNavigate={handleNavigate} />
+      <div className="account-button" aria-label="Account menu">
+        <UserButton />
+      </div>
       <main className="main">
         {page === 'chat' && (
           <ChatPage
